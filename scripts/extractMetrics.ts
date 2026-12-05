@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+
 const report = JSON.parse(
   fs.readFileSync('test-results.json', 'utf8')
 );
@@ -11,14 +13,24 @@ const flaky = stats.flaky;
 const durationSec = Math.round(stats.duration / 1000);
 
 const total = passed + failed;
-const passRate = ((passed / total) * 100).toFixed(2);
+const passRate = Number(
+  ((passed / total) * 100).toFixed(2)
+);
 
-console.log('================');
-console.log('Test Summary');
-console.log('================');
-console.log(`Passed: ${passed}`);
-console.log(`Failed: ${failed}`);
-console.log(`Skipped: ${skipped}`);
-console.log(`Flaky: ${flaky}`);
-console.log(`Duration: ${durationSec}s`);
-console.log(`Pass Rate: ${passRate}%`);
+const metrics = {
+  timestamp: new Date().toISOString(),
+  total,
+  passed,
+  failed,
+  skipped,
+  flaky,
+  durationSec,
+  passRate
+};
+
+fs.writeFileSync(
+  'metrics.json',
+  JSON.stringify(metrics, null, 2)
+);
+
+console.log(metrics);
