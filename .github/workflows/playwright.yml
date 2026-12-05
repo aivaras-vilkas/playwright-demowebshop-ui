@@ -14,7 +14,7 @@ on:
 jobs:
   update-snapshots:
     if: false # Disable snapshot updates for now. Change to true to enable.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env:
       TESTING_PAGE: ${{ secrets.TESTING_PAGE }}
@@ -48,7 +48,7 @@ jobs:
 
   test:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: chromium
@@ -102,7 +102,7 @@ jobs:
 
   publish-allure-report:
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
@@ -127,7 +127,7 @@ jobs:
 
   deploy:
     needs: publish-allure-report
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Deploy to GitHub Pages
