@@ -86,7 +86,14 @@ jobs:
 
       - name: Generate Metrics
         if: always()
-        run: npx ts-node scripts/extractMetrics.ts    
+        run: npx ts-node scripts/extractMetrics.ts
+        
+      - name: Verify Grafana Configuration
+        if: always()
+        run: npx ts-node scripts/sendMetrics.ts
+        env:
+          GRAFANA_OTLP_ENDPOINT: ${{ secrets.GRAFANA_OTLP_ENDPOINT }}
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
 
       - name: Upload Playwright report
         if: always()
