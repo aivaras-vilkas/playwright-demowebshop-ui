@@ -13,6 +13,16 @@ async function main() {
     fs.readFileSync('metrics.json', 'utf8')
   );
 
+  console.log('Endpoint configured:', !!process.env.GRAFANA_OTLP_ENDPOINT);
+  console.log('Token configured:', !!process.env.GRAFANA_TOKEN);
+
+  console.log(
+    'Endpoint suffix:',
+    process.env.GRAFANA_OTLP_ENDPOINT?.slice(-30)
+  );
+
+  console.log('Metrics:', metrics);
+
   const exporter = new OTLPMetricExporter({
     url: process.env.GRAFANA_OTLP_ENDPOINT,
     headers: {
@@ -75,11 +85,3 @@ main().catch((err) => {
   console.error('Metric export failed:', err);
   process.exit(1);
 });
-
-console.log('Endpoint configured:', !!process.env.GRAFANA_OTLP_ENDPOINT);
-console.log('Token configured:', !!process.env.GRAFANA_TOKEN);
-
-console.log(
-  'Endpoint suffix:',
-  process.env.GRAFANA_OTLP_ENDPOINT?.slice(-30)
-);
