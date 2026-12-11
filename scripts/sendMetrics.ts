@@ -13,12 +13,13 @@ async function main() {
     fs.readFileSync('metrics.json', 'utf8')
   );
 
+  console.log('=== Grafana OTLP Diagnostics ===');
   console.log('Endpoint configured:', !!process.env.GRAFANA_OTLP_ENDPOINT);
   console.log('Token configured:', !!process.env.GRAFANA_TOKEN);
 
   console.log(
     'Endpoint suffix:',
-    process.env.GRAFANA_OTLP_ENDPOINT?.slice(-30)
+    process.env.GRAFANA_OTLP_ENDPOINT?.slice(-40)
   );
 
   console.log('Metrics:', metrics);
@@ -30,6 +31,8 @@ async function main() {
     },
   });
 
+  console.log('OTLP exporter created');
+
   const meterProvider = new MeterProvider({
     readers: [
       new PeriodicExportingMetricReader({
@@ -39,22 +42,42 @@ async function main() {
     ],
   });
 
+  console.log('Meter provider created');
+
   const meter = meterProvider.getMeter('playwright');
+
+  console.log('Meter created');
 
   const counter = meter.createCounter('playwright_test_runs');
 
+  console.log('Counter created');
+
   counter.add(1);
 
-  console.log('Added test counter metric');
+  console.log('Counter incremented');
 
-  console.log('Forcing metric export...');
+  console.log('Waiting 5 seconds before export...');
 
   await new Promise((resolve) => setTimeout(resolve, 5000));
 
-  await meterProvider.forceFlush();
-  await meterProvider.shutdown();
+  try {
+    console.log('Calling forceFlush()...');
 
-  console.log('Metrics exported successfully');
+    await meterProvider.forceFlush();
+
+    console.log('forceFlush() completed');
+
+    console.log('Calling shutdown()...');
+
+    await meterProvider.shutdown();
+
+    console.log('shutdown() completed');
+
+    console.log('Metrics exported successfully');
+  } catch (error) {
+    console.error('EXPORT ERROR:', error);
+    throw error;
+  }
 }
 
 main().catch((err) => {
