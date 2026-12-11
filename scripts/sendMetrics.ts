@@ -41,35 +41,11 @@ async function main() {
 
   const meter = meterProvider.getMeter('playwright');
 
-  meter
-    .createObservableGauge('playwright_total_tests')
-    .addCallback((obs) => {
-      obs.observe(metrics.total);
-    });
+  const counter = meter.createCounter('playwright_test_runs');
 
-  meter
-    .createObservableGauge('playwright_passed_tests')
-    .addCallback((obs) => {
-      obs.observe(metrics.passed);
-    });
+  counter.add(1);
 
-  meter
-    .createObservableGauge('playwright_failed_tests')
-    .addCallback((obs) => {
-      obs.observe(metrics.failed);
-    });
-
-  meter
-    .createObservableGauge('playwright_pass_rate')
-    .addCallback((obs) => {
-      obs.observe(metrics.passRate);
-    });
-
-  meter
-    .createObservableGauge('playwright_duration_seconds')
-    .addCallback((obs) => {
-      obs.observe(metrics.durationSec);
-    });
+  console.log('Added test counter metric');
 
   console.log('Forcing metric export...');
 
