@@ -21,13 +21,6 @@ async function main() {
     !!process.env.GRAFANA_INSTANCE_ID
   );
 
-  console.log(
-    'Endpoint suffix:',
-    process.env.GRAFANA_OTLP_ENDPOINT?.slice(-40)
-  );
-
-  console.log('Metrics:', metrics);
-
   const auth = Buffer.from(
     `${process.env.GRAFANA_INSTANCE_ID}:${process.env.GRAFANA_TOKEN}`
   ).toString('base64');
@@ -39,9 +32,6 @@ async function main() {
     },
   });
 
-  console.log('Using Basic authentication');
-  console.log('OTLP exporter created');
-
   const meterProvider = new MeterProvider({
     readers: [
       new PeriodicExportingMetricReader({
@@ -51,42 +41,32 @@ async function main() {
     ],
   });
 
-  console.log('Meter provider created');
-
   const meter = meterProvider.getMeter('playwright');
 
-  console.log('Meter created');
+  const totalTests = meter.createCounter('playwright_total_tests');
+  const passedTests = meter.createCounter('playwright_passed_tests');
+  const failedTests = meter.createCounter('playwright_failed_tests');
+  const skippedTests = meter.createCounter('playwright_skipped_tests');
+  const flakyTests = meter.createCounter('playwright_flaky_tests');
+  const durationSeconds = meter.createCounter('playwright_duration_seconds');
+  const passRate = meter.createCounter('playwright_pass_rate');
 
-  const counter = meter.createCounter('playwright_test_runs');
+  totalTests.add(metrics.total);
+  passedTests.add(metrics.passed);
+  failedTests.add(metrics.failed);
+  skippedTests.add(metrics.skipped);
+  flakyTests.add(metrics.flaky);
+  durationSeconds.add(metrics.durationSec);
+  passRate.add(metrics.passRate);
 
-  console.log('Counter created');
-
-  counter.add(1);
-
-  console.log('Counter incremented');
-
-  console.log('Waiting 5 seconds before export...');
+  console.log('Metrics added:', metrics);
 
   await new Promise((resolve) => setTimeout(resolve, 5000));
 
-  try {
-    console.log('Calling forceFlush()...');
+  await meterProvider.forceFlush();
+  await meterProvider.shutdown();
 
-    await meterProvider.forceFlush();
-
-    console.log('forceFlush() completed');
-
-    console.log('Calling shutdown()...');
-
-    await meterProvider.shutdown();
-
-    console.log('shutdown() completed');
-
-    console.log('Metrics exported successfully');
-  } catch (error) {
-    console.error('EXPORT ERROR:', error);
-    throw error;
-  }
+  console.log('Metrics exported successfully');
 }
 
 main().catch((err) => {
