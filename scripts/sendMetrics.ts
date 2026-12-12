@@ -16,6 +16,10 @@ async function main() {
   console.log('=== Grafana OTLP Diagnostics ===');
   console.log('Endpoint configured:', !!process.env.GRAFANA_OTLP_ENDPOINT);
   console.log('Token configured:', !!process.env.GRAFANA_TOKEN);
+  console.log(
+    'Instance ID configured:',
+    !!process.env.GRAFANA_INSTANCE_ID
+  );
 
   console.log(
     'Endpoint suffix:',
@@ -24,13 +28,18 @@ async function main() {
 
   console.log('Metrics:', metrics);
 
+  const auth = Buffer.from(
+    `${process.env.GRAFANA_INSTANCE_ID}:${process.env.GRAFANA_TOKEN}`
+  ).toString('base64');
+
   const exporter = new OTLPMetricExporter({
     url: process.env.GRAFANA_OTLP_ENDPOINT,
     headers: {
-      Authorization: `Bearer ${process.env.GRAFANA_TOKEN}`,
+      Authorization: `Basic ${auth}`,
     },
   });
 
+  console.log('Using Basic authentication');
   console.log('OTLP exporter created');
 
   const meterProvider = new MeterProvider({
