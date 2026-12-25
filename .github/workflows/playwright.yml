@@ -7,13 +7,41 @@ permissions:
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
+
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
+
+  schedule:
+    - cron: '17 6 * * *'
+
+  workflow_dispatch:
 
 jobs:
+  schedule-check:
+    runs-on: ubuntu-24.04
+
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
+
+    steps:
+      - name: Check three-day schedule
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            DAYS=$(( $(date -u +%s) / 86400 ))
+
+            if [ $((DAYS % 3)) -eq 0 ]; then
+              echo "should_run=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
   update-snapshots:
-    if: false # Disable snapshot updates for now. Change to true to enable.
+    if: false
     runs-on: ubuntu-24.04
 
     env:
@@ -47,6 +75,9 @@ jobs:
           git push
 
   test:
+    needs: schedule-check
+    if: needs.schedule-check.outputs.should_run == 'true'
+
     timeout-minutes: 60
     runs-on: ubuntu-24.04
 
@@ -87,8 +118,8 @@ jobs:
       - name: Generate Metrics
         if: always()
         run: npx ts-node scripts/extractMetrics.ts
-        
-      - name: Verify Grafana Configuration
+
+      - name: Send Metrics to Grafana Cloud
         if: always()
         run: npx ts-node scripts/sendMetrics.ts
         env:
