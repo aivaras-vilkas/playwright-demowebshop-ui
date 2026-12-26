@@ -19,7 +19,7 @@ test('Newsletter subscription success', async ({ page }) => {
   await main.goToHomepage();
   await main.subscribeEmailField.fill('test@example.com');
   await main.subscribeButton.click();
-  await expect(main.subscribeSuccessMessage).toHaveText('Thank you for signing up! A verification email has been sent. We appreciate your interest.');
+  await expect(main.subscribeSuccessMessage).toHaveText('Thaank you for signing up! A verification email has been sent. We appreciate your interest.');
 });
 
 test('Newsletter with no email error appears', async ({ page }) => {
